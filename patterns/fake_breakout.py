@@ -1,21 +1,22 @@
 def detect_fake_breakout(df):
 
-    resistance = df["High"].rolling(20).max().iloc[-2]
+    for i in range(20, len(df)):
 
-    last_high = df["High"].iloc[-1]
-    last_close = df["Close"].iloc[-1]
+        resistance = df["High"].iloc[i-20:i].max()
 
-    breakout = last_high > resistance
-    failed = last_close < resistance
+        high = df["High"].iloc[i]
 
-    if breakout and failed:
+        close = df["Close"].iloc[i]
 
-        return {
-            "detected": True,
-            "resistance": resistance,
-            "price": last_close,
-            "confidence": 85
-        }
+        if high > resistance and close < resistance:
+
+            return {
+                "detected": True,
+                "index": i,
+                "resistance": resistance,
+                "price": close,
+                "confidence": 85
+            }
 
     return {
         "detected": False
