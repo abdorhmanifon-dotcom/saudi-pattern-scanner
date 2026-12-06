@@ -76,14 +76,98 @@ def create_stock_chart(df):
     volume_ax.margins(x=0)
     rsi_ax.margins(x=0)
 
-    # عنوان علوي
+    # عنوان الشارت
     price_ax.set_title(
-        f"الراجحي (1120)    {last['Close']:.2f} ▲ {change_percent:+.2f}%",
+        f"ALRAJHI (1120)    {last['Close']:.2f} ▲ {change_percent:+.2f}%",
         loc="left",
         fontsize=12,
         fontweight="bold",
         pad=5
     )
 
-    # RSI
+    # خطوط RSI
     rsi_ax.axhline(
+        y=70,
+        color="#e53935",
+        linewidth=1
+    )
+
+    rsi_ax.axhline(
+        y=30,
+        color="#2e7d32",
+        linewidth=1
+    )
+
+    rsi_ax.set_ylim(20, 80)
+
+    # ملصق السعر
+    price_ax.annotate(
+        f"{last['Close']:.2f}",
+        xy=(1, float(last["Close"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=9,
+        fontweight="bold",
+        bbox=dict(
+            facecolor="#18a118",
+            edgecolor="#18a118",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    # ملصق الحجم
+    volume_ax.annotate(
+        f"{volume_last:.2f}M",
+        xy=(1, float(last["Volume"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=8,
+        bbox=dict(
+            facecolor="#d32f2f",
+            edgecolor="#d32f2f",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    # ملصق RSI
+    rsi_ax.annotate(
+        f"{current_rsi:.2f}",
+        xy=(1, current_rsi),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=8,
+        bbox=dict(
+            facecolor="#1388ff",
+            edgecolor="#1388ff",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    # ضبط المساحات
+    fig.subplots_adjust(
+        left=0.01,
+        right=0.995,
+        top=0.97,
+        bottom=0.03,
+        hspace=0
+    )
+
+    # قص الفراغات الخارجية
+    fig.tight_layout(pad=0)
+
+    plt.savefig(
+        "chart.png",
+        dpi=300,
+        bbox_inches="tight",
+        pad_inches=0
+    )
+
+    plt.close(fig)
+
+    return "chart.png"
