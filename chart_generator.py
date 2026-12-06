@@ -1,5 +1,4 @@
 import mplfinance as mpf
-import pandas as pd
 import ta
 
 
@@ -14,10 +13,18 @@ def create_stock_chart(df):
 
     df["RSI"] = rsi.rsi()
 
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    change_percent = (
+        (last["Close"] - prev["Close"])
+        / prev["Close"]
+    ) * 100
+
     rsi_plot = mpf.make_addplot(
         df["RSI"],
         panel=2,
-        color="dodgerblue",
+        color="#1E88E5",
         width=1.2
     )
 
@@ -38,7 +45,7 @@ def create_stock_chart(df):
         y_on_right=True
     )
 
-    mpf.plot(
+    fig, axes = mpf.plot(
         df,
         type="candle",
         style=style,
@@ -47,14 +54,63 @@ def create_stock_chart(df):
         panel_ratios=(6, 1.5, 1.5),
         figsize=(14, 8),
         volume_panel=1,
-        title="",
-        ylabel="",
-        ylabel_lower="",
-        savefig=dict(
-            fname="chart.png",
-            dpi=300,
-            bbox_inches="tight"
+        returnfig=True
+    )
+
+    price_ax = axes[0]
+    rsi_ax = axes[4]
+
+    # معلومات أعلى الشارت
+    title = (
+        f"ALRAJHI (1120)    "
+        f"O:{last['Open']:.2f}  "
+        f"H:{last['High']:.2f}  "
+        f"L:{last['Low']:.2f}  "
+        f"C:{last['Close']:.2f}    "
+        f"{change_percent:+.2f}%"
+    )
+
+    price_ax.set_title(
+        title,
+        fontsize=10,
+        loc="left",
+        pad=10
+    )
+
+    # خطوط RSI
+    rsi_ax.axhline(
+        y=70,
+        color="red",
+        linewidth=1
+    )
+
+    rsi_ax.axhline(
+        y=30,
+        color="green",
+        linewidth=1
+    )
+
+    # قيمة RSI الحالية
+    current_rsi = float(df["RSI"].iloc[-1])
+
+    rsi_ax.text(
+        len(df) - 5,
+        current_rsi,
+        f"{current_rsi:.2f}",
+        color="#1E88E5",
+        fontsize=9,
+        bbox=dict(
+            facecolor="white",
+            edgecolor="#1E88E5"
         )
+    )
+
+    rsi_ax.set_ylim(20, 80)
+
+    fig.savefig(
+        "chart.png",
+        dpi=300,
+        bbox_inches="tight"
     )
 
     return "chart.png"
