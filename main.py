@@ -1,4 +1,5 @@
+import chart_generator
 import inspect
-from chart_generator import create_stock_chart
 
-print(inspect.signature(create_stock_chart))
+print(chart_generator.__file__)
+print(inspect.signature(chart_generator.create_stock_chart))
