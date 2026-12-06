@@ -23,7 +23,7 @@ def create_stock_chart(df):
         / prev["Close"]
     ) * 100
 
-    volume_last = float(df["Volume"].iloc[-1]) / 1_000_000
+    volume_last = float(df["Volume"].iloc[-1]) / 1000000
 
     rsi_plot = mpf.make_addplot(
         df["RSI"],
@@ -53,10 +53,10 @@ def create_stock_chart(df):
         type="candle",
         volume=True,
         addplot=[rsi_plot],
-        panel_ratios=(7.5, 1.2, 1.2),
+        panel_ratios=(8, 1.1, 1.1),
         volume_panel=1,
         style=style,
-        figsize=(14, 7),
+        figsize=(18, 8),
         returnfig=True
     )
 
@@ -64,94 +64,109 @@ def create_stock_chart(df):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    title = (
-        f"الراجحي (1120)\n"
-        f"{last['Close']:.2f} ▲ {change_percent:+.2f}%"
+    # إزالة العناوين الجانبية
+    price_ax.set_ylabel("")
+    volume_ax.set_ylabel("")
+    rsi_ax.set_ylabel("")
+
+    # عنوان علوي أنظف
+    fig.text(
+        0.015,
+        0.992,
+        "الراجحي (1120)",
+        fontsize=13,
+        fontweight="bold",
+        ha="left",
+        va="top"
     )
 
-    price_ax.set_title(
-        title,
-        loc="left",
-        fontsize=11,
-        pad=6
+    fig.text(
+        0.015,
+        0.962,
+        f"{last['Close']:.2f} ▲ {change_percent:+.2f}%",
+        fontsize=13,
+        color="#18a118",
+        ha="left",
+        va="top"
     )
 
-    # RSI Levels
+    # خطوط RSI
     rsi_ax.axhline(
         y=70,
-        color="red",
+        color="#e53935",
         linewidth=1
     )
 
     rsi_ax.axhline(
         y=30,
-        color="green",
+        color="#2e7d32",
         linewidth=1
     )
 
     rsi_ax.set_ylim(20, 80)
 
-    # Current Price Label
+    # ملصق السعر الحالي
     price_ax.annotate(
         f"{last['Close']:.2f}",
         xy=(1, float(last["Close"])),
         xycoords=("axes fraction", "data"),
-        xytext=(8, 0),
+        xytext=(6, 0),
         textcoords="offset points",
-        bbox=dict(
-            fc="#18a118",
-            ec="#18a118",
-            pad=2
-        ),
         color="white",
-        fontsize=8
+        fontsize=9,
+        fontweight="bold",
+        bbox=dict(
+            facecolor="#18a118",
+            edgecolor="#18a118",
+            boxstyle="round,pad=0.25"
+        )
     )
 
-    # Volume Label
+    # ملصق الحجم
     volume_ax.annotate(
         f"{volume_last:.2f}M",
         xy=(1, float(last["Volume"])),
         xycoords=("axes fraction", "data"),
-        xytext=(8, 0),
+        xytext=(6, 0),
         textcoords="offset points",
-        bbox=dict(
-            fc="#d32f2f",
-            ec="#d32f2f",
-            pad=2
-        ),
         color="white",
-        fontsize=8
+        fontsize=8,
+        bbox=dict(
+            facecolor="#d32f2f",
+            edgecolor="#d32f2f",
+            boxstyle="round,pad=0.25"
+        )
     )
 
-    # RSI Label
+    # ملصق RSI
     rsi_ax.annotate(
         f"{current_rsi:.2f}",
         xy=(1, current_rsi),
         xycoords=("axes fraction", "data"),
-        xytext=(8, 0),
+        xytext=(6, 0),
         textcoords="offset points",
-        bbox=dict(
-            fc="#1388ff",
-            ec="#1388ff",
-            pad=2
-        ),
         color="white",
-        fontsize=8
+        fontsize=8,
+        bbox=dict(
+            facecolor="#1388ff",
+            edgecolor="#1388ff",
+            boxstyle="round,pad=0.25"
+        )
     )
 
-    # ضبط الهوامش
     fig.subplots_adjust(
         top=0.93,
-        left=0.04,
-        right=0.96,
-        bottom=0.06,
+        left=0.015,
+        right=0.985,
+        bottom=0.05,
         hspace=0
     )
 
     fig.savefig(
         "chart.png",
         dpi=300,
-        bbox_inches="tight"
+        bbox_inches="tight",
+        pad_inches=0.05
     )
 
     return "chart.png"
