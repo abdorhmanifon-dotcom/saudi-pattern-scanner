@@ -53,10 +53,11 @@ def create_stock_chart(df):
         type="candle",
         volume=True,
         addplot=[rsi_plot],
-        panel_ratios=(8, 1.1, 1.1),
+        panel_ratios=(8, 1, 1),
         volume_panel=1,
         style=style,
-        figsize=(18, 8),
+        figsize=(16, 8),
+        tight_layout=True,
         returnfig=True
     )
 
@@ -64,33 +65,26 @@ def create_stock_chart(df):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # إزالة العناوين الجانبية
+    # إزالة العناوين الافتراضية
     price_ax.set_ylabel("")
     volume_ax.set_ylabel("")
     rsi_ax.set_ylabel("")
 
-    # عنوان علوي أنظف
-    fig.text(
-        0.015,
-        0.992,
-        "الراجحي (1120)",
-        fontsize=13,
+    # إزالة الهوامش الأفقية
+    price_ax.margins(x=0)
+    volume_ax.margins(x=0)
+    rsi_ax.margins(x=0)
+
+    # عنوان مثل TickerChart
+    price_ax.set_title(
+        f"الراجحي (1120)   {last['Close']:.2f} ▲ {change_percent:+.2f}%",
+        loc="left",
+        fontsize=12,
         fontweight="bold",
-        ha="left",
-        va="top"
+        pad=6
     )
 
-    fig.text(
-        0.015,
-        0.962,
-        f"{last['Close']:.2f} ▲ {change_percent:+.2f}%",
-        fontsize=13,
-        color="#18a118",
-        ha="left",
-        va="top"
-    )
-
-    # خطوط RSI
+    # RSI
     rsi_ax.axhline(
         y=70,
         color="#e53935",
@@ -105,7 +99,7 @@ def create_stock_chart(df):
 
     rsi_ax.set_ylim(20, 80)
 
-    # ملصق السعر الحالي
+    # ملصق السعر
     price_ax.annotate(
         f"{last['Close']:.2f}",
         xy=(1, float(last["Close"])),
@@ -118,7 +112,7 @@ def create_stock_chart(df):
         bbox=dict(
             facecolor="#18a118",
             edgecolor="#18a118",
-            boxstyle="round,pad=0.25"
+            boxstyle="round,pad=0.2"
         )
     )
 
@@ -134,7 +128,7 @@ def create_stock_chart(df):
         bbox=dict(
             facecolor="#d32f2f",
             edgecolor="#d32f2f",
-            boxstyle="round,pad=0.25"
+            boxstyle="round,pad=0.2"
         )
     )
 
@@ -150,23 +144,23 @@ def create_stock_chart(df):
         bbox=dict(
             facecolor="#1388ff",
             edgecolor="#1388ff",
-            boxstyle="round,pad=0.25"
+            boxstyle="round,pad=0.2"
         )
     )
 
     fig.subplots_adjust(
-        top=0.93,
-        left=0.015,
+        left=0.03,
         right=0.985,
-        bottom=0.05,
+        top=0.93,
+        bottom=0.06,
         hspace=0
     )
 
     fig.savefig(
         "chart.png",
         dpi=300,
-        bbox_inches="tight",
-        pad_inches=0.05
+        bbox_inches=None,
+        pad_inches=0
     )
 
     return "chart.png"
