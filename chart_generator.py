@@ -6,7 +6,6 @@ def create_stock_chart(df):
 
     df = df.tail(180).copy()
 
-    # RSI
     rsi = ta.momentum.RSIIndicator(
         close=df["Close"],
         window=14
@@ -26,7 +25,6 @@ def create_stock_chart(df):
 
     volume_last = float(df["Volume"].iloc[-1]) / 1_000_000
 
-    # RSI Plot
     rsi_plot = mpf.make_addplot(
         df["RSI"],
         panel=2,
@@ -34,7 +32,6 @@ def create_stock_chart(df):
         width=1.5
     )
 
-    # Candles
     mc = mpf.make_marketcolors(
         up="#18a118",
         down="#000000",
@@ -67,32 +64,17 @@ def create_stock_chart(df):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # معلومات السعر بالأعلى
+    # العنوان المختصر
     title = (
-        f"الراجحي (1120)    يومي    "
-        f"{last['Close']:.2f}   "
-        f"{change_percent:+.2f}%\n"
-        f"O:{last['Open']:.2f}   "
-        f"H:{last['High']:.2f}   "
-        f"L:{last['Low']:.2f}   "
-        f"C:{last['Close']:.2f}"
+        f"الراجحي (1120)\n"
+        f"{last['Close']:.2f} ▲ {change_percent:+.2f}%"
     )
 
     price_ax.set_title(
         title,
         loc="left",
-        fontsize=9,
+        fontsize=11,
         pad=6
-    )
-
-    # معلومات الحجم
-    volume_ax.text(
-        0.01,
-        0.90,
-        f"VOL {volume_last:.2f}M",
-        transform=volume_ax.transAxes,
-        fontsize=9,
-        color="green"
     )
 
     # خطوط RSI
@@ -108,33 +90,55 @@ def create_stock_chart(df):
         linewidth=1
     )
 
-    # نص RSI
-    rsi_ax.text(
-        0.01,
-        0.90,
-        f"RSI(14) RSI:{current_rsi:.2f}",
-        transform=rsi_ax.transAxes,
-        fontsize=9,
-        color="#1388ff"
-    )
-
-    # قيمة RSI الحالية
-    rsi_ax.text(
-        0.96,
-        0.90,
-        f"{current_rsi:.2f}",
-        transform=rsi_ax.transAxes,
-        fontsize=9,
-        color="#1388ff",
-        ha="right",
-        bbox=dict(
-            facecolor="white",
-            edgecolor="#1388ff",
-            pad=2
-        )
-    )
-
     rsi_ax.set_ylim(20, 80)
+
+    # ملصق السعر الحالي
+    price_ax.annotate(
+        f"{last['Close']:.2f}",
+        xy=(1, float(last["Close"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(8, 0),
+        textcoords="offset points",
+        bbox=dict(
+            fc="#18a118",
+            ec="#18a118",
+            pad=2
+        ),
+        color="white",
+        fontsize=8
+    )
+
+    # ملصق الحجم
+    volume_ax.annotate(
+        f"{volume_last:.2f}M",
+        xy=(1, float(last["Volume"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(8, 0),
+        textcoords="offset points",
+        bbox=dict(
+            fc="#d32f2f",
+            ec="#d32f2f",
+            pad=2
+        ),
+        color="white",
+        fontsize=8
+    )
+
+    # ملصق RSI
+    rsi_ax.annotate(
+        f"{current_rsi:.2f}",
+        xy=(1, current_rsi),
+        xycoords=("axes fraction", "data"),
+        xytext=(8, 0),
+        textcoords="offset points",
+        bbox=dict(
+            fc="#1388ff",
+            ec="#1388ff",
+            pad=2
+        ),
+        color="white",
+        fontsize=8
+    )
 
     fig.savefig(
         "chart.png",
