@@ -1,10 +1,7 @@
-requests
-pandas
-matplotlib
-mplfinance
 numpy
 six
 yfinance
 Pillow
 arabic-reshaper
 python-bidi
+ta
