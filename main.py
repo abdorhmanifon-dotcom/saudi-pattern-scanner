@@ -1,8 +1,21 @@
+import os
+
 from stock_data import get_stock_data
-from patterns.fake_breakout import detect_fake_breakout
+from chart_generator import create_stock_chart
+from telegram_sender import send_photo
+
+
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+CHAT_ID = os.getenv("CHAT_ID")
+
 
 df = get_stock_data("1120.SR")
 
-result = detect_fake_breakout(df)
+chart_path = create_stock_chart(df)
 
-print(result)
+send_photo(
+    BOT_TOKEN,
+    CHAT_ID,
+    chart_path,
+    "📈 اختبار الشارت الجديد"
+)
