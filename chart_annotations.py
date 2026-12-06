@@ -1,20 +1,166 @@
-def fake_breakout_overlay(price_ax, pattern):
+import mplfinance as mpf
+import ta
+import matplotlib.pyplot as plt
 
-    resistance = pattern["resistance"]
 
-    price_ax.axhline(
-        y=resistance,
-        color="orange",
-        linewidth=2,
-        linestyle="--"
+def create_stock_chart(df, pattern=None):
+
+    df = df.tail(180).copy()
+
+    rsi = ta.momentum.RSIIndicator(
+        close=df["Close"],
+        window=14
     )
 
-    price_ax.text(
-        0.02,
-        resistance,
-        "FAKE BREAKOUT",
-        color="orange",
-        fontsize=10,
+    df["RSI"] = rsi.rsi()
+
+    last = df.iloc[-1]
+    prev = df.iloc[-2]
+
+    current_rsi = float(df["RSI"].iloc[-1])
+
+    change_percent = (
+        (last["Close"] - prev["Close"])
+        / prev["Close"]
+    ) * 100
+
+    volume_last = float(df["Volume"].iloc[-1]) / 1000000
+
+    rsi_plot = mpf.make_addplot(
+        df["RSI"],
+        panel=2,
+        color="#1388ff",
+        width=1.5
+    )
+
+    mc = mpf.make_marketcolors(
+        up="#18a118",
+        down="#000000",
+        edge="inherit",
+        wick="inherit",
+        volume="inherit"
+    )
+
+    style = mpf.make_mpf_style(
+        marketcolors=mc,
+        facecolor="#f4f0e8",
+        figcolor="#f4f0e8",
+        gridstyle="",
+        y_on_right=True
+    )
+
+    fig, axes = mpf.plot(
+        df,
+        type="candle",
+        volume=True,
+        addplot=[rsi_plot],
+        panel_ratios=(8, 1, 1),
+        volume_panel=1,
+        style=style,
+        figsize=(16, 8),
+        tight_layout=True,
+        returnfig=True
+    )
+
+    price_ax = axes[0]
+    volume_ax = axes[2]
+    rsi_ax = axes[4]
+
+    price_ax.set_ylabel("")
+    volume_ax.set_ylabel("")
+    rsi_ax.set_ylabel("")
+
+    price_ax.margins(x=0)
+    volume_ax.margins(x=0)
+    rsi_ax.margins(x=0)
+
+    price_ax.set_title(
+        f"ALRAJHI (1120)    {last['Close']:.2f} ▲ {change_percent:+.2f}%",
+        loc="left",
+        fontsize=12,
         fontweight="bold",
-        transform=price_ax.get_yaxis_transform()
+        pad=5
     )
+
+    rsi_ax.axhline(
+        y=70,
+        color="#e53935",
+        linewidth=1
+    )
+
+    rsi_ax.axhline(
+        y=30,
+        color="#2e7d32",
+        linewidth=1
+    )
+
+    rsi_ax.set_ylim(20, 80)
+
+    price_ax.annotate(
+        f"{last['Close']:.2f}",
+        xy=(1, float(last["Close"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=9,
+        fontweight="bold",
+        bbox=dict(
+            facecolor="#18a118",
+            edgecolor="#18a118",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    volume_ax.annotate(
+        f"{volume_last:.2f}M",
+        xy=(1, float(last["Volume"])),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=8,
+        bbox=dict(
+            facecolor="#d32f2f",
+            edgecolor="#d32f2f",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    rsi_ax.annotate(
+        f"{current_rsi:.2f}",
+        xy=(1, current_rsi),
+        xycoords=("axes fraction", "data"),
+        xytext=(6, 0),
+        textcoords="offset points",
+        color="white",
+        fontsize=8,
+        bbox=dict(
+            facecolor="#1388ff",
+            edgecolor="#1388ff",
+            boxstyle="round,pad=0.2"
+        )
+    )
+
+    fig.subplots_adjust(
+        left=0.01,
+        right=0.995,
+        top=0.97,
+        bottom=0.03,
+        hspace=0
+    )
+
+    fig.tight_layout(
+        pad=0
+    )
+
+    plt.savefig(
+        "chart.png",
+        dpi=300,
+        bbox_inches="tight",
+        pad_inches=0
+    )
+
+    plt.close(fig)
+
+    return "chart.png"
