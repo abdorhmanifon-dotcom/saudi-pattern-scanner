@@ -5,3 +5,6 @@ mplfinance
 numpy
 six
 yfinance
+Pillow
+arabic-reshaper
+python-bidi
