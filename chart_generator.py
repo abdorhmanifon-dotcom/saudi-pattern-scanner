@@ -1,5 +1,6 @@
 import mplfinance as mpf
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 
 
 def create_stock_chart(df):
@@ -57,31 +58,55 @@ def create_stock_chart(df):
         fontweight="bold"
     )
 
-   price_ax.axhline(
-    y=64,
-    color="green",
-    linewidth=2
-)
+    # هدف
+    price_ax.axhline(
+        y=64,
+        color="green",
+        linewidth=2
+    )
 
-price_ax.text(
-    len(df.tail(120)) - 15,
-    64,
-    "Target",
-    color="green"
-)
+    price_ax.text(
+        len(df.tail(120)) - 15,
+        64,
+        "Target",
+        color="green"
+    )
 
-price_ax.axhline(
-    y=60,
-    color="red",
-    linewidth=2
-)
+    # وقف خسارة
+    price_ax.axhline(
+        y=60,
+        color="red",
+        linewidth=2
+    )
 
-price_ax.text(
-    len(df.tail(120)) - 15,
-    60,
-    "Stop Loss",
-    color="red"
-)
+    price_ax.text(
+        len(df.tail(120)) - 15,
+        60,
+        "Stop Loss",
+        color="red"
+    )
+
+    # مستطيل تجريبي مثل الشارت المرجعي
+    box = Rectangle(
+        (25, 58),
+        25,
+        10,
+        linewidth=2,
+        edgecolor="blue",
+        facecolor="khaki",
+        alpha=0.3
+    )
+
+    price_ax.add_patch(box)
+
+    price_ax.text(
+        28,
+        65,
+        "Wave 1",
+        fontsize=10,
+        color="black"
+    )
+
     plt.savefig(
         "chart.png",
         dpi=300,
