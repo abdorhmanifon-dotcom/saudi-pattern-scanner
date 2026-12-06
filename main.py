@@ -1,17 +1,5 @@
-import os
+from stock_data import get_stock_data
 
-from chart_generator import create_test_chart
-from telegram_sender import send_photo
+df = get_stock_data("1120.SR")
 
-
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID")
-
-chart_path = create_test_chart()
-
-send_photo(
-    BOT_TOKEN,
-    CHAT_ID,
-    chart_path,
-    "📈 أول شارت تجريبي من Saudi Pattern Scanner"
-)
+print(df.tail())
