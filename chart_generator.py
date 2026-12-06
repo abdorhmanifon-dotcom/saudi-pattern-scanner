@@ -1,118 +1,60 @@
 import mplfinance as mpf
-import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+import pandas as pd
+import ta
 
 
 def create_stock_chart(df):
 
-    market_colors = mpf.make_marketcolors(
-        up="#00C853",
-        down="#E53935",
-        wick="inherit",
+    df = df.tail(180).copy()
+
+    rsi = ta.momentum.RSIIndicator(
+        close=df["Close"],
+        window=14
+    )
+
+    df["RSI"] = rsi.rsi()
+
+    rsi_plot = mpf.make_addplot(
+        df["RSI"],
+        panel=2,
+        color="dodgerblue",
+        width=1.2
+    )
+
+    mc = mpf.make_marketcolors(
+        up="#18a118",
+        down="#000000",
         edge="inherit",
+        wick="inherit",
         volume="inherit"
     )
 
     style = mpf.make_mpf_style(
-        base_mpf_style="yahoo",
-        marketcolors=market_colors,
-        gridstyle=":",
-        facecolor="#ffffff"
+        marketcolors=mc,
+        facecolor="#f6f3ec",
+        edgecolor="#000000",
+        figcolor="#f6f3ec",
+        gridstyle="",
+        y_on_right=True
     )
 
-    fig, axlist = mpf.plot(
-        df.tail(120),
+    mpf.plot(
+        df,
         type="candle",
-        volume=True,
         style=style,
+        volume=True,
+        addplot=[rsi_plot],
+        panel_ratios=(6, 1.5, 1.5),
         figsize=(14, 8),
-        returnfig=True
-    )
-
-    price_ax = axlist[0]
-
-    last_close = float(df["Close"].iloc[-1])
-
-    price_ax.axhline(
-        y=last_close,
-        color="#1976D2",
-        linestyle="--",
-        linewidth=1.5
-    )
-
-    price_ax.text(
-        len(df.tail(120)) - 10,
-        last_close,
-        f"Close {last_close:.2f}",
-        color="#1976D2",
-        fontsize=10,
-        bbox=dict(
-            facecolor="white",
-            edgecolor="#1976D2"
+        volume_panel=1,
+        title="",
+        ylabel="",
+        ylabel_lower="",
+        savefig=dict(
+            fname="chart.png",
+            dpi=300,
+            bbox_inches="tight"
         )
     )
-
-    price_ax.set_title(
-        "AL RAJHI (1120) - Daily",
-        fontsize=16,
-        fontweight="bold"
-    )
-
-    # هدف
-    price_ax.axhline(
-        y=64,
-        color="green",
-        linewidth=2
-    )
-
-    price_ax.text(
-        len(df.tail(120)) - 15,
-        64,
-        "Target",
-        color="green"
-    )
-
-    # وقف خسارة
-    price_ax.axhline(
-        y=60,
-        color="red",
-        linewidth=2
-    )
-
-    price_ax.text(
-        len(df.tail(120)) - 15,
-        60,
-        "Stop Loss",
-        color="red"
-    )
-
-    # مستطيل تجريبي مثل الشارت المرجعي
-    box = Rectangle(
-        (25, 58),
-        25,
-        10,
-        linewidth=2,
-        edgecolor="blue",
-        facecolor="khaki",
-        alpha=0.3
-    )
-
-    price_ax.add_patch(box)
-
-    price_ax.text(
-        28,
-        65,
-        "Wave 1",
-        fontsize=10,
-        color="black"
-    )
-
-    plt.savefig(
-        "chart.png",
-        dpi=300,
-        bbox_inches="tight"
-    )
-
-    plt.close()
 
     return "chart.png"
