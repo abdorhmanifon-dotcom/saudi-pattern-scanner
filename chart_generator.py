@@ -6,6 +6,7 @@ def create_stock_chart(df):
 
     df = df.tail(180).copy()
 
+    # RSI
     rsi = ta.momentum.RSIIndicator(
         close=df["Close"],
         window=14
@@ -16,18 +17,24 @@ def create_stock_chart(df):
     last = df.iloc[-1]
     prev = df.iloc[-2]
 
+    current_rsi = float(df["RSI"].iloc[-1])
+
     change_percent = (
         (last["Close"] - prev["Close"])
         / prev["Close"]
     ) * 100
 
+    volume_last = float(df["Volume"].iloc[-1]) / 1_000_000
+
+    # RSI Plot
     rsi_plot = mpf.make_addplot(
         df["RSI"],
         panel=2,
-        color="#1E88E5",
-        width=1.2
+        color="#1388ff",
+        width=1.5
     )
 
+    # Candles
     mc = mpf.make_marketcolors(
         up="#18a118",
         down="#000000",
@@ -38,9 +45,8 @@ def create_stock_chart(df):
 
     style = mpf.make_mpf_style(
         marketcolors=mc,
-        facecolor="#f6f3ec",
-        edgecolor="#000000",
-        figcolor="#f6f3ec",
+        facecolor="#f4f0e8",
+        figcolor="#f4f0e8",
         gridstyle="",
         y_on_right=True
     )
@@ -48,33 +54,45 @@ def create_stock_chart(df):
     fig, axes = mpf.plot(
         df,
         type="candle",
-        style=style,
         volume=True,
         addplot=[rsi_plot],
-        panel_ratios=(6, 1.5, 1.5),
-        figsize=(14, 8),
+        panel_ratios=(6, 1.8, 1.8),
         volume_panel=1,
+        style=style,
+        figsize=(14, 8),
         returnfig=True
     )
 
     price_ax = axes[0]
+    volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # معلومات أعلى الشارت
+    # معلومات السعر بالأعلى
     title = (
-        f"ALRAJHI (1120)    "
-        f"O:{last['Open']:.2f}  "
-        f"H:{last['High']:.2f}  "
-        f"L:{last['Low']:.2f}  "
-        f"C:{last['Close']:.2f}    "
-        f"{change_percent:+.2f}%"
+        f"الراجحي (1120)    يومي    "
+        f"{last['Close']:.2f}   "
+        f"{change_percent:+.2f}%\n"
+        f"O:{last['Open']:.2f}   "
+        f"H:{last['High']:.2f}   "
+        f"L:{last['Low']:.2f}   "
+        f"C:{last['Close']:.2f}"
     )
 
     price_ax.set_title(
         title,
-        fontsize=10,
         loc="left",
-        pad=10
+        fontsize=9,
+        pad=6
+    )
+
+    # معلومات الحجم
+    volume_ax.text(
+        0.01,
+        0.90,
+        f"VOL {volume_last:.2f}M",
+        transform=volume_ax.transAxes,
+        fontsize=9,
+        color="green"
     )
 
     # خطوط RSI
@@ -90,18 +108,29 @@ def create_stock_chart(df):
         linewidth=1
     )
 
-    # قيمة RSI الحالية
-    current_rsi = float(df["RSI"].iloc[-1])
-
+    # نص RSI
     rsi_ax.text(
-        len(df) - 5,
-        current_rsi,
-        f"{current_rsi:.2f}",
-        color="#1E88E5",
+        0.01,
+        0.90,
+        f"RSI(14) RSI:{current_rsi:.2f}",
+        transform=rsi_ax.transAxes,
         fontsize=9,
+        color="#1388ff"
+    )
+
+    # قيمة RSI الحالية
+    rsi_ax.text(
+        0.96,
+        0.90,
+        f"{current_rsi:.2f}",
+        transform=rsi_ax.transAxes,
+        fontsize=9,
+        color="#1388ff",
+        ha="right",
         bbox=dict(
             facecolor="white",
-            edgecolor="#1E88E5"
+            edgecolor="#1388ff",
+            pad=2
         )
     )
 
