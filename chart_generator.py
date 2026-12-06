@@ -1,5 +1,6 @@
 import mplfinance as mpf
 import ta
+import matplotlib.pyplot as plt
 
 
 def create_stock_chart(df):
@@ -65,102 +66,24 @@ def create_stock_chart(df):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # إزالة العناوين الافتراضية
+    # إزالة العناوين الجانبية
     price_ax.set_ylabel("")
     volume_ax.set_ylabel("")
     rsi_ax.set_ylabel("")
 
-    # إزالة الهوامش الأفقية
+    # إزالة الهوامش الداخلية
     price_ax.margins(x=0)
     volume_ax.margins(x=0)
     rsi_ax.margins(x=0)
 
-    # عنوان مثل TickerChart
+    # عنوان علوي
     price_ax.set_title(
-        f"الراجحي (1120)   {last['Close']:.2f} ▲ {change_percent:+.2f}%",
+        f"الراجحي (1120)    {last['Close']:.2f} ▲ {change_percent:+.2f}%",
         loc="left",
         fontsize=12,
         fontweight="bold",
-        pad=6
+        pad=5
     )
 
     # RSI
     rsi_ax.axhline(
-        y=70,
-        color="#e53935",
-        linewidth=1
-    )
-
-    rsi_ax.axhline(
-        y=30,
-        color="#2e7d32",
-        linewidth=1
-    )
-
-    rsi_ax.set_ylim(20, 80)
-
-    # ملصق السعر
-    price_ax.annotate(
-        f"{last['Close']:.2f}",
-        xy=(1, float(last["Close"])),
-        xycoords=("axes fraction", "data"),
-        xytext=(6, 0),
-        textcoords="offset points",
-        color="white",
-        fontsize=9,
-        fontweight="bold",
-        bbox=dict(
-            facecolor="#18a118",
-            edgecolor="#18a118",
-            boxstyle="round,pad=0.2"
-        )
-    )
-
-    # ملصق الحجم
-    volume_ax.annotate(
-        f"{volume_last:.2f}M",
-        xy=(1, float(last["Volume"])),
-        xycoords=("axes fraction", "data"),
-        xytext=(6, 0),
-        textcoords="offset points",
-        color="white",
-        fontsize=8,
-        bbox=dict(
-            facecolor="#d32f2f",
-            edgecolor="#d32f2f",
-            boxstyle="round,pad=0.2"
-        )
-    )
-
-    # ملصق RSI
-    rsi_ax.annotate(
-        f"{current_rsi:.2f}",
-        xy=(1, current_rsi),
-        xycoords=("axes fraction", "data"),
-        xytext=(6, 0),
-        textcoords="offset points",
-        color="white",
-        fontsize=8,
-        bbox=dict(
-            facecolor="#1388ff",
-            edgecolor="#1388ff",
-            boxstyle="round,pad=0.2"
-        )
-    )
-
-    fig.subplots_adjust(
-        left=0.03,
-        right=0.985,
-        top=0.93,
-        bottom=0.06,
-        hspace=0
-    )
-
-    fig.savefig(
-        "chart.png",
-        dpi=300,
-        bbox_inches=None,
-        pad_inches=0
-    )
-
-    return "chart.png"
