@@ -3,7 +3,7 @@ import ta
 import matplotlib.pyplot as plt
 
 
-def create_stock_chart(df):
+def create_stock_chart(df, pattern=None):
 
     df = df.tail(180).copy()
 
