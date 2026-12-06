@@ -53,10 +53,10 @@ def create_stock_chart(df):
         type="candle",
         volume=True,
         addplot=[rsi_plot],
-        panel_ratios=(6, 1.8, 1.8),
+        panel_ratios=(7.5, 1.2, 1.2),
         volume_panel=1,
         style=style,
-        figsize=(14, 8),
+        figsize=(14, 7),
         returnfig=True
     )
 
@@ -64,7 +64,6 @@ def create_stock_chart(df):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # العنوان المختصر
     title = (
         f"الراجحي (1120)\n"
         f"{last['Close']:.2f} ▲ {change_percent:+.2f}%"
@@ -77,7 +76,7 @@ def create_stock_chart(df):
         pad=6
     )
 
-    # خطوط RSI
+    # RSI Levels
     rsi_ax.axhline(
         y=70,
         color="red",
@@ -92,7 +91,7 @@ def create_stock_chart(df):
 
     rsi_ax.set_ylim(20, 80)
 
-    # ملصق السعر الحالي
+    # Current Price Label
     price_ax.annotate(
         f"{last['Close']:.2f}",
         xy=(1, float(last["Close"])),
@@ -108,7 +107,7 @@ def create_stock_chart(df):
         fontsize=8
     )
 
-    # ملصق الحجم
+    # Volume Label
     volume_ax.annotate(
         f"{volume_last:.2f}M",
         xy=(1, float(last["Volume"])),
@@ -124,7 +123,7 @@ def create_stock_chart(df):
         fontsize=8
     )
 
-    # ملصق RSI
+    # RSI Label
     rsi_ax.annotate(
         f"{current_rsi:.2f}",
         xy=(1, current_rsi),
@@ -138,6 +137,15 @@ def create_stock_chart(df):
         ),
         color="white",
         fontsize=8
+    )
+
+    # ضبط الهوامش
+    fig.subplots_adjust(
+        top=0.93,
+        left=0.04,
+        right=0.96,
+        bottom=0.06,
+        hspace=0
     )
 
     fig.savefig(
