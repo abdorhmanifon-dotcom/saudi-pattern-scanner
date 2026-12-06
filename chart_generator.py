@@ -57,6 +57,31 @@ def create_stock_chart(df):
         fontweight="bold"
     )
 
+   price_ax.axhline(
+    y=64,
+    color="green",
+    linewidth=2
+)
+
+price_ax.text(
+    len(df.tail(120)) - 15,
+    64,
+    "Target",
+    color="green"
+)
+
+price_ax.axhline(
+    y=60,
+    color="red",
+    linewidth=2
+)
+
+price_ax.text(
+    len(df.tail(120)) - 15,
+    60,
+    "Stop Loss",
+    color="red"
+)
     plt.savefig(
         "chart.png",
         dpi=300,
