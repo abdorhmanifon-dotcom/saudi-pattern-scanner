@@ -66,17 +66,36 @@ def create_stock_chart(df, pattern=None):
     volume_ax = axes[2]
     rsi_ax = axes[4]
 
-    # إزالة العناوين الجانبية
     price_ax.set_ylabel("")
     volume_ax.set_ylabel("")
     rsi_ax.set_ylabel("")
 
-    # إزالة الهوامش الداخلية
     price_ax.margins(x=0)
     volume_ax.margins(x=0)
     rsi_ax.margins(x=0)
 
-    # عنوان الشارت
+    # رسم الكسر الوهمي
+    if pattern and pattern.get("detected"):
+
+        resistance = float(pattern["resistance"])
+
+        price_ax.axhline(
+            y=resistance,
+            color="#ff9800",
+            linestyle="--",
+            linewidth=2
+        )
+
+        price_ax.text(
+            0.02,
+            resistance,
+            "FAKE BREAKOUT",
+            transform=price_ax.get_yaxis_transform(),
+            color="#ff9800",
+            fontsize=9,
+            fontweight="bold"
+        )
+
     price_ax.set_title(
         f"ALRAJHI (1120)    {last['Close']:.2f} ▲ {change_percent:+.2f}%",
         loc="left",
@@ -85,7 +104,6 @@ def create_stock_chart(df, pattern=None):
         pad=5
     )
 
-    # خطوط RSI
     rsi_ax.axhline(
         y=70,
         color="#e53935",
@@ -100,7 +118,6 @@ def create_stock_chart(df, pattern=None):
 
     rsi_ax.set_ylim(20, 80)
 
-    # ملصق السعر
     price_ax.annotate(
         f"{last['Close']:.2f}",
         xy=(1, float(last["Close"])),
@@ -117,7 +134,6 @@ def create_stock_chart(df, pattern=None):
         )
     )
 
-    # ملصق الحجم
     volume_ax.annotate(
         f"{volume_last:.2f}M",
         xy=(1, float(last["Volume"])),
@@ -133,7 +149,6 @@ def create_stock_chart(df, pattern=None):
         )
     )
 
-    # ملصق RSI
     rsi_ax.annotate(
         f"{current_rsi:.2f}",
         xy=(1, current_rsi),
@@ -149,7 +164,6 @@ def create_stock_chart(df, pattern=None):
         )
     )
 
-    # ضبط المساحات
     fig.subplots_adjust(
         left=0.01,
         right=0.995,
@@ -158,8 +172,9 @@ def create_stock_chart(df, pattern=None):
         hspace=0
     )
 
-    # قص الفراغات الخارجية
-    fig.tight_layout(pad=0)
+    fig.tight_layout(
+        pad=0
+    )
 
     plt.savefig(
         "chart.png",
