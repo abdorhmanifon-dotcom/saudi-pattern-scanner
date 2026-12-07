@@ -74,8 +74,16 @@ def create_stock_chart(df, pattern=None):
     volume_ax.margins(x=0)
     rsi_ax.margins(x=0)
 
-    # رسم الكسر الوهمي
-    if pattern and pattern.get("detected"):
+    # --------------------------------
+    # Fake Breakout
+    # --------------------------------
+
+    if (
+        pattern
+        and pattern.get("detected")
+        and "resistance" in pattern
+        and "index" in pattern
+    ):
 
         resistance = float(pattern["resistance"])
 
@@ -100,6 +108,72 @@ def create_stock_chart(df, pattern=None):
                 color="#ff9800",
                 lw=2
             )
+        )
+
+    # --------------------------------
+    # Double Bottom
+    # --------------------------------
+
+    elif (
+        pattern
+        and pattern.get("detected")
+        and "first_bottom" in pattern
+    ):
+
+        first_bottom = int(pattern["first_bottom"])
+        second_bottom = int(pattern["second_bottom"])
+        neckline = float(pattern["neckline"])
+
+        price_ax.axhline(
+            y=neckline,
+            color="#2196f3",
+            linestyle="--",
+            linewidth=2
+        )
+
+        price_ax.annotate(
+            "BOTTOM 1",
+            xy=(
+                first_bottom,
+                df["Low"].iloc[first_bottom]
+            ),
+            xytext=(
+                first_bottom - 5,
+                df["Low"].iloc[first_bottom] - 1
+            ),
+            fontsize=8,
+            color="#2196f3",
+            arrowprops=dict(
+                arrowstyle="->",
+                color="#2196f3"
+            )
+        )
+
+        price_ax.annotate(
+            "BOTTOM 2",
+            xy=(
+                second_bottom,
+                df["Low"].iloc[second_bottom]
+            ),
+            xytext=(
+                second_bottom + 2,
+                df["Low"].iloc[second_bottom] - 1
+            ),
+            fontsize=8,
+            color="#2196f3",
+            arrowprops=dict(
+                arrowstyle="->",
+                color="#2196f3"
+            )
+        )
+
+        price_ax.text(
+            second_bottom,
+            neckline + 0.4,
+            "DOUBLE BOTTOM",
+            color="#2196f3",
+            fontsize=10,
+            fontweight="bold"
         )
 
     price_ax.set_title(
