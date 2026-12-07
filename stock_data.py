@@ -10,4 +10,6 @@ def get_stock_data(symbol):
         interval="1d"
     )
 
+    df = df.dropna()
+
     return df
