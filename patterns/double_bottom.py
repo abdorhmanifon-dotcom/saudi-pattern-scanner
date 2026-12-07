@@ -2,27 +2,44 @@ def detect_double_bottom(df):
 
     lows = df["Low"]
 
-    for i in range(20, len(df) - 20):
+    best_pattern = None
+
+    for i in range(20, len(df) - 30):
 
         low1 = lows.iloc[i]
 
-        for j in range(i + 10, min(i + 40, len(df))):
+        for j in range(i + 15, min(i + 60, len(df))):
 
             low2 = lows.iloc[j]
 
             diff = abs(low1 - low2) / low1
 
-            if diff < 0.03:
+            if diff > 0.025:
+                continue
 
-                neckline = df["High"].iloc[i:j].max()
+            neckline = df["High"].iloc[i:j].max()
 
-                return {
-                    "detected": True,
-                    "first_bottom": i,
-                    "second_bottom": j,
-                    "neckline": neckline,
-                    "confidence": 80
-                }
+            bounce = (
+                neckline - min(low1, low2)
+            ) / min(low1, low2)
+
+            # تجاهل القيعان الضعيفة
+            if bounce < 0.06:
+                continue
+
+            best_pattern = {
+                "detected": True,
+                "first_bottom": i,
+                "second_bottom": j,
+                "neckline": neckline,
+                "confidence": min(
+                    95,
+                    int(70 + bounce * 200)
+                )
+            }
+
+    if best_pattern:
+        return best_pattern
 
     return {
         "detected": False
