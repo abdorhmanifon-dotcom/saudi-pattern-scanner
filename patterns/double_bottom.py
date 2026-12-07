@@ -26,14 +26,12 @@ def detect_double_bottom(df):
             if bounce < 0.06:
                 continue
 
-            confirmed = (
-                df["Close"].iloc[-1]
-                > neckline
-            )
+            # تأكيد النموذج
+            if df["Close"].iloc[-1] <= neckline:
+                continue
 
             best_pattern = {
                 "detected": True,
-                "confirmed": confirmed,
                 "first_bottom": i,
                 "second_bottom": j,
                 "neckline": neckline,
