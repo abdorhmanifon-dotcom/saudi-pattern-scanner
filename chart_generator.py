@@ -86,14 +86,20 @@ def create_stock_chart(df, pattern=None):
             linewidth=2
         )
 
-        price_ax.text(
-            0.02,
-            resistance,
+        signal_index = int(pattern["index"])
+
+        price_ax.annotate(
             "FAKE BREAKOUT",
-            transform=price_ax.get_yaxis_transform(),
+            xy=(signal_index, resistance),
+            xytext=(signal_index - 12, resistance + 0.7),
             color="#ff9800",
             fontsize=9,
-            fontweight="bold"
+            fontweight="bold",
+            arrowprops=dict(
+                arrowstyle="->",
+                color="#ff9800",
+                lw=2
+            )
         )
 
     price_ax.set_title(
