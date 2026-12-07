@@ -2,6 +2,8 @@ import os
 
 from stock_data import get_stock_data
 from patterns.fake_breakout import detect_fake_breakout
+from patterns.double_bottom import detect_double_bottom
+
 from chart_generator import create_stock_chart
 from telegram_sender import send_photo
 
@@ -9,11 +11,24 @@ from telegram_sender import send_photo
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 CHAT_ID = os.getenv("CHAT_ID")
 
-# جلب البيانات
 df = get_stock_data("1120.SR")
 
-# فحص النموذج
-pattern = detect_fake_breakout(df)
+# فحص النماذج
+fake_breakout = detect_fake_breakout(df)
+
+double_bottom = detect_double_bottom(df)
+
+# اختيار أول نموذج متوفر
+pattern = None
+pattern_name = ""
+
+if fake_breakout["detected"]:
+    pattern = fake_breakout
+    pattern_name = "Fake Breakout"
+
+elif double_bottom["detected"]:
+    pattern = double_bottom
+    pattern_name = "Double Bottom"
 
 # إنشاء الشارت
 chart_path = create_stock_chart(
@@ -21,17 +36,16 @@ chart_path = create_stock_chart(
     pattern
 )
 
-# نص الرسالة
+# رسالة التليجرام
 caption = "📈 ALRAJHI (1120)"
 
-if pattern["detected"]:
+if pattern:
+
     caption += (
-        f"\n\n🚨 FAKE BREAKOUT"
+        f"\n\n🚨 {pattern_name}"
         f"\nConfidence: {pattern['confidence']}%"
-        f"\nResistance: {float(pattern['resistance']):.2f}"
     )
 
-# إرسال الصورة
 send_photo(
     BOT_TOKEN,
     CHAT_ID,
